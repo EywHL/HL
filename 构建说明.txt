@@ -1,0 +1,31 @@
+﻿HL　Windows 版源码
+
+目标为 Windows 10/11 x64，使用 .NET Framework 4.8 的 C# 编译器。请保留 work\HL 和 work\pkg 的相对位置。运行时需系统 WebView2 和 Windows OCR 语言包（仅文字识别需要）。
+PowerShell 进入 work\HL 后依次运行
+
+.\restore.ps1
+.\compile.ps1
+
+restore.ps1 从 NuGet 下载指定版本运行库。若版本归档已解压到 work\pkg 下会复用。compile.ps1 将页面、样式、脚本、标志和传感器模块嵌入 HL.exe，并将程序和依赖放入 outputs\HL。脚本中的路径按当前机器的 .NET Framework64 和 Windows WinMetadata 布局编写。
+Main.cs 和 Shell.cs 负责窗口、消息与采样。Hardware.cs、Native.cs、Video.cs、Diagnostics.cs 提供设备和系统接口。Bench.cs、Memory.cs、Io.cs 提供测试。MonitorHL 负责小窗和热键，ScreenshotHL 负责截图、标注及取字。ui.js、labs.js、extra.js、style.css 和 ui.html 为本机界面。
+从空白可写的测试目录以 --preview 启动新编译的 HL.exe，可执行隐藏界面自检。包含设备枚举、页面截图、图形单帧读回、模拟输入与小窗截图，会写入当前测试目录。输出含本机信息，勿公开。该模式忽略修改设置、压力负载和写盘测试请求。
+work\checks4.cs 为独立的小规模校验程序，与 Bench.cs、Memory.cs、Io.cs 在一起编译，使用 /unsafe /platform:x64 /r:System.Numerics.dll /codepage:65001。仅用于验证算法和错误检出。
+
+依赖的版本与上游信息见 restore.ps1、分发包中的 Licenses 和 ThirdParty。PawnIO 模块对应源代码压缩包及许可位于 ThirdParty。HL 不自动安装驱动。
+
+Studio.cs 与 Office.cs 是本机文档转换实现。media.js 为图片处理界面。trends.js 负责曲线。Power.cs 与 MonitorHL/Passive.cs 负责采样和场景。Measure.cs、Preview.cs、checks.js 为内置验证。--measure 从可写空目录启动，生成单独的 WebView 数据目录与 perf.txt。--preview 另会生成合成图和自测文档。请在单独空白目录运行测试，避免覆盖同名文件。
+
+Pdf.cs 使用随包的 x64 PDFium 原生库。restore.ps1 从 NuGet 还原 bblanchon.PDFium.Win32 162.0.8230，首次下载校验归档。第三方声明在 ThirdParty/pdfium-LICENSES.zip。design.js、palette.js、edit.js 分别负责外观、配色和图片交互。Pdf.cs 仅用于文档转换。Desktop.cs、desktop.js 包含拖动窗口、组合键状态同步、结果定位和文档拖入。ScreenshotHL/ScrollPanel.cs 提供手动滚动预览，ScreenshotHL/OCR.cs 包含字框与空格处理。Validation.cs 包含新增的回归检查。MonitorHL/GameMeter.cs 仅在用户明确选择后尝试单独启动同一程序的 ETW 采集模式，进程退出时结束。--preview 不启动 ETW，不申请管理员权限，也不抓取真实桌面。
+
+Catalog.cs 负责索引、查询与收藏，Finder.cs 和 FinderBox.cs 负责全局入口与浮窗，Manage.cs 处理清单和启动项，workspace.js 为界面。Connectivity.cs 和 connectivity.js 负责设备清单、网卡统计及主动网络测试。EightChecks.cs 增加索引与本机回环验证。自检会在测试目录创建 Shelf，读本机设备和网卡，仅向 127.0.0.1 发送回环测试。不会自动访问第三方测速服务。
+测速兼容接口见 https://librespeed.org/backend-servers/servers.php 和 https://github.com/cloudflare/speedtest 。
+
+Portable.cs 处理便携数据和字体。FinderNative.cs 实现快捷键手势、图标及窗口置顶。layout.js 负责界面布局，languages.js 和 Labels.cs 共享翻译。ScreenshotHL/ScrollPanel.cs 包含自动滚动、手动与暂停逻辑。自动滚动只向原选区中心的目标窗口发送滚轮消息。自检使用生成的图块模拟滚动，不对用户的窗口发送操作。
+
+widgets.js、dashboard.js 管理卡片、拖动、便笺与硬件弹窗。chrome.js、frame.css 和 Frame83.cs 负责标题栏、标签页及窗口操作。windowUI.js 是窗口管理页面。MonitorHL/AmdTemperature.cs 使用系统已有的 AMD 组件，读取可用的 CPU 温度。
+utilities.js、Utilities.cs 处理文件清理、任务、驱动、系统组件和菜单。internet.js 和 connectivity.js 只保留测速、网络适配器与连通性工具。
+locale.txt 包含 13 列界面词条，编译时内嵌。构建和运行 HL 不需要翻译模型。LocaleChecks.cs 检查文字、布局与控件，SuiteChecks.cs 和 EightChecks.cs 验证交互与本机窗口。测试目录有 LocaleQA.flag 时以紧凑窗口执行窗口及语言检查。
+
+WindowFrame.cs 负责 Windows 原生边框行为、自隐藏任务栏触发区和两个文件搜索菜单。FrameChecks.cs 验证往返还原、菜单取消和窄屏布局。storage.js 显示硬盘健康与分区，background.js 管理图片模式与自由定位。自检结果见 frame.log、edit.log、locale.log，失败时记录 failure.txt。
+
+transfer.js、Documents.cs、OpenFormats.cs，统一文档输入输出和批处理。DocumentChecks.cs 为文件回读检查。从空白可写目录启动 HL.exe --check-docs 会生成测试样本、回读产物和 matrix.tsv，目录非空会拒绝执行。失败详情写入 failure.txt。无需安装 Office 即可转换，OCR 依赖 Windows 语言包。InteractionChecks.cs 在 --preview 下验证主题、卡片、菜单、拖动排序和文件队列，输出 interaction.log。

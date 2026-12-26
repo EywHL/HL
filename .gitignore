@@ -1,0 +1,12 @@
+/outputs/
+/work/pkg/*
+!/work/pkg/Apache.txt
+!/work/pkg/MPL.txt
+/work/runtime/
+/work/HL/page.html
+/work/HL/ui.gz
+Data/
+*.log
+*.exe.WebView2/
+.vs/
+*.user
